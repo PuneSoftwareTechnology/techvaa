@@ -24,6 +24,7 @@ export interface RelatedCourseDTO {
   title: string;
   slug: string;
   image: string | null;
+  imageAlt: string | null;
   shortDescription: string | null;
   isFeatured: boolean;
 }
@@ -72,6 +73,8 @@ export interface CourseDTO {
   description: string;
   duration: string | null;
   image: string | null;
+  /** Alt text for `image` (falls back to the title when null). */
+  imageAlt: string | null;
   isFeatured: boolean;
   createdAt: string;
   /** "About the Trainer" heading. Populated on the detail query. */
@@ -92,6 +95,8 @@ export interface BlogContentBlockDTO {
   title: string | null;
   /** Optional photo shown between the title and intro. */
   image: string | null;
+  /** Alt text for `image` (falls back to the block title when null). */
+  imageAlt: string | null;
   intro: string | null;
   text: string | null;
   points: string[];
@@ -111,6 +116,8 @@ export interface BlogDTO {
   slug: string;
   metaDescription: string | null;
   featuredImage: string | null;
+  /** Alt text for `featuredImage` (falls back to the title when null). */
+  featuredImageAlt: string | null;
   introduction: string;
   primary: BlogContentBlockDTO;
   secondary: BlogContentBlockDTO;

@@ -83,6 +83,7 @@ export function toCourseDTO(c: any): CourseDTO {
     description: c.description ?? "",
     duration: c.duration ?? null,
     image: c.image ?? null,
+    imageAlt: c.imageAlt ?? null,
     isFeatured: c.isFeatured,
     createdAt: c.createdAt.toISOString(),
     trainerHeading: c.trainerHeading ?? null,
@@ -111,6 +112,7 @@ export function toCourseDTO(c: any): CourseDTO {
           title: r.title,
           slug: r.slug,
           image: r.image ?? null,
+          imageAlt: r.imageAlt ?? null,
           shortDescription: r.shortDescription ?? null,
           isFeatured: r.isFeatured ?? false,
         }))
@@ -127,10 +129,12 @@ export function toBlogDTO(b: any): BlogDTO {
     slug: b.slug,
     metaDescription: b.metaDescription ?? null,
     featuredImage: b.featuredImage ?? null,
+    featuredImageAlt: b.featuredImageAlt ?? null,
     introduction: b.introduction,
     primary: {
       title: b.primaryTitle ?? null,
       image: b.primaryImage ?? null,
+      imageAlt: b.primaryImageAlt ?? null,
       intro: b.primaryIntro ?? null,
       text: b.primaryText ?? null,
       points: [],
@@ -138,6 +142,7 @@ export function toBlogDTO(b: any): BlogDTO {
     secondary: {
       title: b.secondaryTitle ?? null,
       image: b.secondaryImage ?? null,
+      imageAlt: b.secondaryImageAlt ?? null,
       intro: b.secondaryIntro ?? null,
       text: b.secondaryText ?? null,
       points: [],
@@ -145,6 +150,7 @@ export function toBlogDTO(b: any): BlogDTO {
     tertiary: {
       title: b.tertiaryTitle ?? null,
       image: b.tertiaryImage ?? null,
+      imageAlt: b.tertiaryImageAlt ?? null,
       intro: b.tertiaryIntro ?? null,
       text: b.tertiaryText ?? null,
       points: b.tertiaryPoints ?? [],

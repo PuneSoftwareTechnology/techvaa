@@ -7,4 +7,7 @@ export const faqService = {
   getForCourse: cached("faq.getForCourse", (courseId: string) =>
     faqRepository.findForCourse(courseId)
   ),
+  getForBlog: cached("faq.getForBlog", (blogId: string) =>
+    faqRepository.findForBlog(blogId)
+  ),
 };

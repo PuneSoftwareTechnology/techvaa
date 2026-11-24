@@ -13,6 +13,7 @@ const CARD_SELECT = {
   slug: true,
   shortDescription: true,
   image: true,
+  imageAlt: true,
   isFeatured: true,
   createdAt: true,
 } as const;
@@ -57,6 +58,7 @@ export const courseRepository = {
             title: true,
             slug: true,
             image: true,
+            imageAlt: true,
             shortDescription: true,
             isFeatured: true,
           },

@@ -95,6 +95,7 @@ model Course {
   description        String // long-form (HTML / markdown)
   duration           String? // e.g. "6 weeks", "40 hours"
   image              String?
+  imageAlt           String? // alt text for `image` (SEO / a11y)
   // About the Trainer — heading + long-form (HTML) shown after the curriculum.
   trainerHeading     String?
   trainerDescription String?
@@ -173,31 +174,35 @@ model CourseBatch {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Blog {
-  id              String  @id @default(cuid())
-  title           String
-  slug            String  @unique
-  metaDescription String? // short SEO/summary line shown on cards & meta tags
-  featuredImage   String?
-  introduction    String // lede paragraph
+  id               String  @id @default(cuid())
+  title            String
+  slug             String  @unique
+  metaDescription  String? // short SEO/summary line shown on cards & meta tags
+  featuredImage    String?
+  featuredImageAlt String? // alt text for the featured image (SEO / a11y)
+  introduction     String // lede paragraph
 
   // Primary content block
-  primaryTitle String?
-  primaryImage String? // optional photo shown between the title and intro
-  primaryIntro String?
-  primaryText  String?
+  primaryTitle    String?
+  primaryImage    String? // optional photo shown between the title and intro
+  primaryImageAlt String? // alt text for the photo above
+  primaryIntro    String?
+  primaryText     String?
 
   // Secondary content block
-  secondaryTitle String?
-  secondaryImage String? // optional photo shown between the title and intro
-  secondaryIntro String?
-  secondaryText  String?
+  secondaryTitle    String?
+  secondaryImage    String? // optional photo shown between the title and intro
+  secondaryImageAlt String? // alt text for the photo above
+  secondaryIntro    String?
+  secondaryText     String?
 
   // Tertiary content block (the only block with bullet points)
-  tertiaryTitle  String?
-  tertiaryImage  String? // optional photo shown between the title and intro
-  tertiaryIntro  String?
-  tertiaryText   String?
-  tertiaryPoints String[] // "Add bullet point" list
+  tertiaryTitle    String?
+  tertiaryImage    String? // optional photo shown between the title and intro
+  tertiaryImageAlt String? // alt text for the photo above
+  tertiaryIntro    String?
+  tertiaryText     String?
+  tertiaryPoints   String[] // "Add bullet point" list
 
   conclusion String?
 
@@ -210,6 +215,9 @@ model Blog {
 
   // Curated related courses (implicit M2M join table _BlogRelatedCourses).
   relatedCourses Course[] @relation("BlogRelatedCourses")
+
+  // FAQs attached to this blog (shown on the blog detail page, like course FAQs).
+  faqs Faq[] @relation("BlogFaqs")
 
   // Curated "related" blogs surfaced on the detail page, stored as an ordered
   // list of blog ids. A plain array (instead of a self M2M join table) keeps the
@@ -321,6 +329,9 @@ model Faq {
   // Courses this FAQ is attached to. An FAQ shows on a course page when that
   // course is in this set; homepage placement is controlled by showOnHomepage.
   courses Course[] @relation("CourseFaqs")
+
+  // Blogs this FAQ is attached to (shown on each blog's detail page).
+  blogs Blog[] @relation("BlogFaqs")
 
   @@index([isPublished, sortOrder])
   @@index([showOnHomepage])

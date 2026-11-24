@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarDays, Clock } from "lucide-react";
 import type { BlogContentBlockDTO } from "@/types";
 import { blogService } from "@/services/blog.service";
+import { faqService } from "@/services/faq.service";
 import { buildMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
-import { articleSchema, breadcrumbSchema } from "@/lib/jsonld";
+import { articleSchema, breadcrumbSchema, faqSchema } from "@/lib/jsonld";
 import { PageHero } from "@/components/common/page-hero";
 import { Container } from "@/components/common/container";
 import { RichTextContent } from "@/components/common/rich-text-content";
@@ -16,6 +17,7 @@ import { SectionHeader } from "@/components/common/section-header";
 import { Reveal } from "@/components/common/reveal";
 import { formatDate } from "@/lib/format";
 import { BlogCard } from "@/modules/blog/components/blog-card";
+import { FaqSection } from "@/modules/home/components/faq-section";
 
 // Render on every request (live DB read) — see the home page for why Amplify's
 // multi-instance ISR cache makes a cached page flap stale. `generateStaticParams`
@@ -47,7 +49,7 @@ function ContentBlock({ block }: { block: BlogContentBlockDTO }) {
         <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-xl border bg-secondary/40 shadow-sm">
           <Image
             src={block.image}
-            alt={block.title ?? ""}
+            alt={block.imageAlt || block.title || ""}
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
@@ -120,7 +122,10 @@ export default async function BlogDetailPage({
   const blog = await blogService.getBySlug(slug);
   if (!blog) notFound();
 
-  const related = await blogService.getRelated(blog.slug);
+  const [related, faqs] = await Promise.all([
+    blogService.getRelated(blog.slug),
+    faqService.getForBlog(blog.id),
+  ]);
 
   // Short summary shown under the hero title.
   const excerpt =
@@ -158,6 +163,7 @@ export default async function BlogDetailPage({
             { name: "Blog", path: "/blogs" },
             { name: blog.title, path: `/blogs/${blog.slug}` },
           ]),
+          ...(faqs.length > 0 ? [faqSchema(faqs)] : []),
         ]}
       />
 
@@ -166,7 +172,7 @@ export default async function BlogDetailPage({
         title={blog.title}
         description={excerpt}
         image={blog.featuredImage}
-        imageAlt={blog.title}
+        imageAlt={blog.featuredImageAlt || blog.title}
         breadcrumbs={[
           { name: "Home", href: "/" },
           { name: "Blog", href: "/blogs" },
@@ -201,23 +207,34 @@ export default async function BlogDetailPage({
 
       <Container className="py-10 sm:py-14">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
-          <article className="prose prose-base prose-neutral max-w-none prose-headings:scroll-mt-24 prose-headings:font-heading prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-h3:text-xl prose-h4:text-lg prose-p:leading-relaxed prose-p:text-foreground/80 prose-a:font-medium prose-a:text-accent-orange prose-a:underline-offset-4 prose-strong:font-semibold prose-strong:text-foreground prose-ul:text-foreground/80 prose-ol:text-foreground/80 prose-li:marker:text-accent-orange prose-blockquote:rounded-r-lg prose-blockquote:border-l-accent-orange prose-blockquote:bg-secondary/40 prose-blockquote:py-1 prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-foreground/90 prose-hr:border-border prose-img:rounded-xl prose-img:border prose-img:shadow-sm prose-table:text-sm prose-th:text-foreground prose-code:rounded prose-code:bg-secondary prose-code:px-1.5 prose-code:py-0.5 prose-code:font-medium prose-code:text-foreground prose-code:before:content-[''] prose-code:after:content-['']">
-            <RichTextContent
-              html={blog.introduction}
-              bare
-              className="border-l-4 border-accent-orange/60 pl-5 [&_p:last-child]:mb-0 [&_p]:text-base [&_p]:font-medium [&_p]:leading-relaxed [&_p]:text-foreground"
-            />
+          {/* Article + its FAQs share the main column, so on mobile (single
+              column) the FAQs sit above the "Related course" aside. */}
+          <div className="min-w-0">
+            <article className="prose prose-base prose-neutral max-w-none prose-headings:scroll-mt-24 prose-headings:font-heading prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-h3:text-xl prose-h4:text-lg prose-p:leading-relaxed prose-p:text-foreground/80 prose-a:font-medium prose-a:text-accent-orange prose-a:underline-offset-4 prose-strong:font-semibold prose-strong:text-foreground prose-ul:text-foreground/80 prose-ol:text-foreground/80 prose-li:marker:text-accent-orange prose-blockquote:rounded-r-lg prose-blockquote:border-l-accent-orange prose-blockquote:bg-secondary/40 prose-blockquote:py-1 prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-foreground/90 prose-hr:border-border prose-img:rounded-xl prose-img:border prose-img:shadow-sm prose-table:text-sm prose-th:text-foreground prose-code:rounded prose-code:bg-secondary prose-code:px-1.5 prose-code:py-0.5 prose-code:font-medium prose-code:text-foreground prose-code:before:content-[''] prose-code:after:content-['']">
+              <RichTextContent
+                html={blog.introduction}
+                bare
+                className="border-l-4 border-accent-orange/60 pl-5 [&_p:last-child]:mb-0 [&_p]:text-base [&_p]:font-medium [&_p]:leading-relaxed [&_p]:text-foreground"
+              />
 
-            <ContentBlock block={blog.primary} />
-            <ContentBlock block={blog.secondary} />
-            <ContentBlock block={blog.tertiary} />
+              <ContentBlock block={blog.primary} />
+              <ContentBlock block={blog.secondary} />
+              <ContentBlock block={blog.tertiary} />
 
-            <RichTextContent
-              html={blog.conclusion}
-              bare
-              className="mt-12 border-t border-border pt-8"
+              <RichTextContent
+                html={blog.conclusion}
+                bare
+                className="mt-12 border-t border-border pt-8"
+              />
+            </article>
+
+            <FaqSection
+              faqs={faqs}
+              embedded
+              title="Frequently Asked Questions"
+              description=""
             />
-          </article>
+          </div>
 
           {blog.relatedCourses.length > 0 && (
             <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -254,7 +271,7 @@ export default async function BlogDetailPage({
           className="bg-secondary/40 py-10 sm:py-16"
         >
           <Container>
-            <SectionHeader align="left" as="h2" title="Related articles" />
+            <SectionHeader align="left" as="h2" title="Latest articles" />
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((b, i) => (
                 <Reveal as="div" index={i % 3} key={b.id}>

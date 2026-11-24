@@ -9,7 +9,7 @@ import type { CourseDTO } from "@/types";
 /** The subset of course fields the card renders — lets related-course links reuse it. */
 type CourseCardData = Pick<
   CourseDTO,
-  "title" | "slug" | "shortDescription" | "isFeatured" | "image"
+  "title" | "slug" | "shortDescription" | "isFeatured" | "image" | "imageAlt"
 >;
 
 export function CourseCard({
@@ -29,6 +29,7 @@ export function CourseCard({
       stacked
       href={`/courses/${course.slug}`}
       image={course.image}
+      imageAlt={course.imageAlt}
       title={course.title}
       subtitle={
         blurb ? <span dangerouslySetInnerHTML={{ __html: blurb }} /> : undefined

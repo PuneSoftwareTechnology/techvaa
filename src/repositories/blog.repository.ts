@@ -18,6 +18,7 @@ const CARD_SELECT = {
   slug: true,
   metaDescription: true,
   featuredImage: true,
+  featuredImageAlt: true,
   introduction: true,
   publishedAt: true,
 } as const;
@@ -104,7 +105,7 @@ export const blogRepository = {
   },
 
   /**
-   * Blogs shown as "Related articles". Prefers the post's curated
+   * Blogs shown as "Latest articles" on a blog page. Prefers the post's curated
    * `relatedBlogIds` (resolved to live blogs, in the curated order); falls back
    * to the latest published posts (excluding the current one) when none are
    * curated.

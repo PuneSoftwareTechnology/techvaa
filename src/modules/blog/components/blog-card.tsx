@@ -23,6 +23,7 @@ export function BlogCard({
       stacked
       href={`/blogs/${blog.slug}`}
       image={blog.featuredImage}
+      imageAlt={blog.featuredImageAlt}
       title={blog.title}
       subtitle={subtitle}
       featured={featured}

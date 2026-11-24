@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 export function MediaCard({
   href,
   image,
+  imageAlt,
   title,
   subtitle,
   imageOverlay,
@@ -28,6 +29,8 @@ export function MediaCard({
 }: {
   href: string;
   image?: string | null;
+  /** Alt text for `image`; defaults to the title. */
+  imageAlt?: string | null;
   title: string;
   subtitle?: ReactNode;
   /** Optional element layered over the image (e.g. a "Featured" badge). */
@@ -64,7 +67,7 @@ export function MediaCard({
         {image ? (
           <Image
             src={image}
-            alt={title}
+            alt={imageAlt || title}
             fill
             // Cards sit in a 3-col grid inside max-w-7xl, so they never exceed
             // ~390px; capping it stops desktop from fetching the 640w file.

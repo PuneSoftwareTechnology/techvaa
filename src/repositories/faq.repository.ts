@@ -23,4 +23,13 @@ export const faqRepository = {
     });
     return rows.map(toFaqDTO);
   },
+
+  /** FAQs attached to a specific blog. */
+  async findForBlog(blogId: string): Promise<FaqDTO[]> {
+    const rows = await prisma.faq.findMany({
+      where: { ...PUBLISHED, blogs: { some: { id: blogId } } },
+      orderBy: { sortOrder: "asc" },
+    });
+    return rows.map(toFaqDTO);
+  },
 };

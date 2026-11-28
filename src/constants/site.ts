@@ -115,7 +115,6 @@ export const NAV_COURSES: readonly NavItem[] = [
   { label: "SAP ABAP", href: "/courses/sap-abap-s4hana-course" },
   { label: "SAP BTP", href: "/courses/sap-btp-course" },
   { label: "SAP SAC", href: "/courses/sap-analytics-cloud-course" },
-  { label: "SAP BW", href: "/courses/sap-bw-s4hana-course" },
 ] as const;
 
 /** Primary header navigation. Order mirrors the design reference. */

@@ -101,30 +101,25 @@ export type NavItem = {
 };
 
 /**
- * Individual course pages listed under the header "Courses" dropdown. Slugs
- * must match published courses in the DB. The all-courses page (/courses) is
- * linked from the footer instead.
+ * Primary header navigation. Order mirrors the design reference.
+ *
+ * `courseLinks` fill the "Courses" dropdown. They come from the DB (admin →
+ * Manage → Main Menu, see services/nav-menu.service.ts). With none, "Courses"
+ * renders as a plain link to the all-courses page.
  */
-export const NAV_COURSES: readonly NavItem[] = [
-  { label: "SAP FICO", href: "/courses/sap-fico-s4hana-course" },
-  { label: "SAP MM", href: "/courses/sap-mm-s4hana-course" },
-  { label: "SAP SD", href: "/courses/sap-sd-s4hana-course" },
-  { label: "SAP PP", href: "/courses/sap-pp-s4hana-course" },
-  { label: "SAP EWM", href: "/courses/sap-ewm-course" },
-  { label: "SAP CO", href: "/courses/sap-co-s4hana-course" },
-  { label: "SAP ABAP", href: "/courses/sap-abap-s4hana-course" },
-  { label: "SAP BTP", href: "/courses/sap-btp-course" },
-  { label: "SAP SAC", href: "/courses/sap-analytics-cloud-course" },
-] as const;
-
-/** Primary header navigation. Order mirrors the design reference. */
-export const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Courses", href: "/courses", children: NAV_COURSES },
-  { label: "Placements", href: "/placements" },
-  { label: "Blogs", href: "/blogs" },
-  { label: "Reviews", href: "/reviews" },
-] as const;
+export function buildNavItems(courseLinks: readonly NavItem[]): NavItem[] {
+  return [
+    { label: "Home", href: "/" },
+    {
+      label: "Courses",
+      href: "/courses",
+      ...(courseLinks.length > 0 ? { children: courseLinks } : {}),
+    },
+    { label: "Placements", href: "/placements" },
+    { label: "Blogs", href: "/blogs" },
+    { label: "Reviews", href: "/reviews" },
+  ];
+}
 
 export const PRIMARY_CTA = { label: "Enquire Now", href: "/courses" } as const;
 

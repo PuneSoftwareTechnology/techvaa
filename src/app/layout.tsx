@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE } from "@/constants/site";
+import { connection } from "next/server";
+import { SITE, buildNavItems, type NavItem } from "@/constants/site";
+import { navMenuService } from "@/services/nav-menu.service";
 import { Providers } from "@/providers";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -59,9 +61,29 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
+/**
+ * Header "Courses" dropdown links, edited in the admin (Manage → Main Menu).
+ * A DB failure degrades to a plain "Courses" link instead of a 500 on every
+ * page.
+ */
+async function getCourseLinks(): Promise<NavItem[]> {
+  try {
+    return await navMenuService.getCourseLinks();
+  } catch (error) {
+    console.error("[layout] failed to load the main menu:", error);
+    return [];
+  }
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Render at request time on every route. The menu is admin-editable, so
+  // pages that would otherwise be prerendered (terms, privacy, contact) must
+  // not freeze a build-time copy of it. The DB read is cached (data-cache.ts).
+  await connection();
+  const navItems = buildNavItems(await getCourseLinks());
+
   return (
     <html
       lang="en"
@@ -77,7 +99,7 @@ export default function RootLayout({
           >
             Skip to content
           </a>
-          <Header />
+          <Header navItems={navItems} />
           <main id="main" className="flex-1">
             {children}
           </main>

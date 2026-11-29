@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/sheet";
 import { Logo } from "@/components/common/logo";
 import { Container } from "@/components/common/container";
-import { NAV_ITEMS, PRIMARY_CTA } from "@/constants/site";
+import { PRIMARY_CTA, type NavItem } from "@/constants/site";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -42,7 +42,7 @@ function mobileLinkClass(active: boolean) {
   );
 }
 
-export function Header() {
+export function Header({ navItems }: { navItems: readonly NavItem[] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export function Header() {
             className="hidden lg:block"
           >
             <NavigationMenu.List className="flex items-center gap-1">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
                   <NavigationMenu.Item key={item.href} className="relative">
@@ -158,7 +158,7 @@ export function Header() {
                 aria-label="Mobile"
                 className="mt-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 pb-6"
               >
-                {NAV_ITEMS.map((item) => {
+                {navItems.map((item) => {
                   const active = isActive(pathname, item.href);
                   return item.children ? (
                     <Collapsible.Root key={item.href} defaultOpen={active}>

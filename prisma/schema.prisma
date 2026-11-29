@@ -133,10 +133,29 @@ model Course {
   relatedCourses Course[] @relation("RelatedCourses")
   relatedFrom    Course[] @relation("RelatedCourses")
 
+  // Present when this course is listed in the header "Courses" dropdown.
+  navMenuItem NavMenuItem?
+
   @@index([isPublished, isFeatured])
   @@index([createdAt])
   @@index([deletedAt])
   @@map("courses")
+}
+
+// Main menu — the courses listed under the header "Courses" dropdown, managed
+// from the admin's Manage → Main Menu page. One row per listed course; `label`
+// overrides the derived short name ("SAP FICO"). Only published courses render.
+model NavMenuItem {
+  id        String   @id @default(cuid())
+  courseId  String   @unique
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  label     String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@map("nav_menu_items")
 }
 
 // Key Curriculum item — a heading + description section. Ordered per course.
